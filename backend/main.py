@@ -1,8 +1,12 @@
+print("🔥 LOADED MY BACKEND MAIN.PY 🔥")
+
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List
 from services.ai_service import analyze_form16
 from services.parser import extract_text
+from pydantic import BaseModel
+from services.ai_service import chat_with_ai
 import os
 import shutil
 
@@ -40,7 +44,6 @@ async def upload_pdf(files: List[UploadFile] = File(...)):
         )
 
     combined_text = ""
-
     uploaded_files = []
 
     for file in files:
@@ -74,4 +77,24 @@ async def upload_pdf(files: List[UploadFile] = File(...)):
         "success": True,
         "uploaded_files": uploaded_files,
         "data": ai_result
+    }
+
+
+
+class ChatRequest(BaseModel):
+    question: str
+    taxData: dict
+
+
+@app.post("/chat")
+async def chat(request: ChatRequest):
+
+    response = chat_with_ai(
+        request.question,
+        request.taxData
+    )
+
+    return {
+        "success": True,
+        "response": response
     }
